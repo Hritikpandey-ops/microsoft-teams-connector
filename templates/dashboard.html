@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teams Security Monitor - Offline Demo</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🛡️ Teams Security Monitor</h1>
+            <p>Real-time secret detection and alerting (Demo Mode)</p>
+            <div class="header-controls">
+                <button id="startDemo" class="btn btn-success">Start Demo</button>
+                <button id="stopDemo" class="btn btn-danger">Stop Demo</button>
+                <button id="refreshBtn" class="btn btn-primary">Refresh</button>
+                <div class="status-indicator" id="statusIndicator">Demo Ready</div>
+            </div>
+        </header>
+        
+        <div class="stats-grid">
+            <div class="stat-card" id="totalSecrets">
+                <h3>Total Secrets</h3>
+                <div class="stat-number">{{.TotalSecrets}}</div>
+                <div class="stat-trend">All time detections</div>
+            </div>
+            
+            <div class="stat-card" id="secretsToday">
+                <h3>Detected Today</h3>
+                <div class="stat-number">{{.SecretsToday}}</div>
+                <div class="stat-trend">Last 24 hours</div>
+            </div>
+            
+            <div class="stat-card" id="alertsSent">
+                <h3>Alerts Sent</h3>
+                <div class="stat-number">{{.AlertsSent}}</div>
+                <div class="stat-trend">Security notifications</div>
+            </div>
+            
+            <div class="stat-card" id="systemStatus">
+                <h3>System Status</h3>
+                <div class="stat-status">{{.Status}}</div>
+                <div class="stat-trend">Real-time monitoring</div>
+            </div>
+        </div>
+        
+        <div class="charts-grid">
+            <div class="chart-container">
+                <h3>Secrets by Type</h3>
+                <canvas id="secretsTypeChart" width="400" height="300"></canvas>
+                <div id="noTypeData" class="no-data">No secrets detected yet</div>
+            </div>
+            
+            <div class="chart-container">
+                <h3>Secrets by Channel</h3>
+                <canvas id="secretsChannelChart" width="400" height="300"></canvas>
+                <div id="noChannelData" class="no-data">No data available</div>
+            </div>
+        </div>
+        
+        <div class="recent-secrets">
+            <h3>Recent Detections</h3>
+            <div class="table-controls">
+                <button id="clearData" class="btn btn-warning"> Clear Data</button>
+                <button id="exportData" class="btn btn-info"> Export CSV</button>
+            </div>
+            <div class="table-container">
+                <table id="secretsTable">
+                    <thead>
+                        <tr>
+                            <th>Time</th>
+                            <th>Type</th>
+                            <th>Channel</th>
+                            <th>User</th>
+                            <th>Masked Value</th>
+                            <th>Severity</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="secretsTableBody">
+                        {{range .RecentSecrets}}
+                        <tr data-severity="{{.Severity}}">
+                            <td>{{.Timestamp.Format "15:04:05"}}</td>
+                            <td><span class="secret-type">{{.Type}}</span></td>
+                            <td>{{.Channel}}</td>
+                            <td>{{.User}}</td>
+                            <td><code>{{.MaskedValue}}</code></td>
+                            <td><span class="severity severity-{{.Severity}}">{{.Severity}}</span></td>
+                            <td><button class="btn-small btn-view" onclick="viewSecret('{{.ID}}')">👁️</button></td>
+                        </tr>
+                        {{else}}
+                        <tr id="noSecretsRow">
+                            <td colspan="7" style="text-align: center; color: #666;">
+                                No secrets detected yet. Click "Start Demo" to begin simulation.
+                            </td>
+                        </tr>
+                        {{end}}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <div class="live-feed">
+            <h3>Live Activity Feed</h3>
+            <div id="activityFeed" class="activity-container">
+                <div class="activity-item info">
+                    <span class="activity-time">{{.Status}}</span>
+                    <span class="activity-message">System initialized and ready for monitoring</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div id="secretModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Secret Detection Details</h2>
+            <div id="secretDetails"></div>
+        </div>
+    </div>
+    
+    <div id="toastContainer" class="toast-container"></div>
+    
+<script src="/static/app.js"></script>
+    <script id="dashboard-data" type="application/json">
+    {
+        "totalSecrets": {{.TotalSecrets}},
+        "secretsToday": {{.SecretsToday}},
+        "alertsSent": {{.AlertsSent}},
+        "secretsByType": {{.SecretsByTypeJSON}},
+        "secretsByChannel": {{.SecretsByChannelJSON}}
+    }
+    </script>
+
+    <script src="/static/app.js"></script>
+    <script>
+        const dashboardDataElement = document.getElementById('dashboard-data');
+        const initialData = JSON.parse(dashboardDataElement.textContent);
+        
+        initializeDashboard(initialData);
+    </script>
+</body>
+</html>

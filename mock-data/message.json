@@ -1,0 +1,98 @@
+{
+  "messages": [
+    {
+      "id": "msg_001",
+      "channel": "general",
+      "user": "Alice Johnson",
+      "content": "Good morning team! Ready for another productive day?",
+      "timestamp": "2025-01-23T09:00:00Z",
+      "hasSecret": false
+    },
+    {
+      "id": "msg_002",
+      "channel": "engineering",
+      "user": "Bob Smith",
+      "content": "I'm having issues with the AWS deployment. My access key is {{AWS_ACCESS_KEY}} but it's not working.",
+      "timestamp": "2025-01-23T09:15:00Z",
+      "hasSecret": true,
+      "secretType": "AWS_ACCESS_KEY"
+    },
+    {
+      "id": "msg_003",
+      "channel": "devops-alerts",
+      "user": "Carol Davis",
+      "content": "Database connection string for staging: {{DATABASE_URL}}",
+      "timestamp": "2025-01-23T09:30:00Z",
+      "hasSecret": true,
+      "secretType": "DATABASE_URL"
+    },
+    {
+      "id": "msg_004",
+      "channel": "development",
+      "user": "David Wilson",
+      "content": "Here's the API key for the payment service: {{API_KEY}}",
+      "timestamp": "2025-01-23T09:45:00Z",
+      "hasSecret": true,
+      "secretType": "API_KEY"
+    },
+    {
+      "id": "msg_005",
+      "channel": "random",
+      "user": "Eva Brown",
+      "content": "Check out this cool GitHub project I found!",
+      "timestamp": "2025-01-23T10:00:00Z",
+      "hasSecret": false
+    },
+    {
+      "id": "msg_006",
+      "channel": "engineering",
+      "user": "Frank Miller",
+      "content": "JWT token for testing: {{JWT_TOKEN}}",
+      "timestamp": "2025-01-23T10:15:00Z",
+      "hasSecret": true,
+      "secretType": "JWT_TOKEN"
+    },
+    {
+      "id": "msg_007",
+      "channel": "security-team",
+      "user": "Alice Johnson",
+      "content": "Security scan completed. All systems looking good!",
+      "timestamp": "2025-01-23T10:30:00Z",
+      "hasSecret": false
+    },
+    {
+      "id": "msg_008",
+      "channel": "development",
+      "user": "Bob Smith",
+      "content": "Docker registry token: {{DOCKER_TOKEN}}",
+      "timestamp": "2025-01-23T10:45:00Z",
+      "hasSecret": true,
+      "secretType": "DOCKER_TOKEN"
+    },
+    {
+      "id": "msg_009",
+      "channel": "engineering",
+      "user": "Carol Davis",
+      "content": "Code review looks good. Merging the PR now.",
+      "timestamp": "2025-01-23T11:00:00Z",
+      "hasSecret": false
+    },
+    {
+      "id": "msg_010",
+      "channel": "devops-alerts",
+      "user": "David Wilson",
+      "content": "Slack webhook URL: {{SLACK_WEBHOOK_URL}}",
+      "timestamp": "2025-01-23T11:15:00Z",
+      "hasSecret": true,
+      "secretType": "SLACK_TOKEN"
+    }
+  ],
+  "secretPatterns": [
+    "{{AWS_ACCESS_KEY}}",
+    "{{API_KEY}}",
+    "{{DATABASE_URL}}",
+    "{{JWT_TOKEN}}",
+    "{{DOCKER_TOKEN}}",
+    "{{SLACK_WEBHOOK_URL}}"
+  ]
+}

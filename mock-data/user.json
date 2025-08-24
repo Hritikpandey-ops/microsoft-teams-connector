@@ -1,0 +1,108 @@
+{
+  "users": [
+    {
+      "id": "user_001",
+      "name": "Alice Johnson",
+      "email": "alice.johnson@company.com",
+      "department": "Engineering",
+      "role": "Senior Developer",
+      "avatar": "👩‍💻",
+      "isActive": true,
+      "joinDate": "2023-01-15"
+    },
+    {
+      "id": "user_002",
+      "name": "Bob Smith",
+      "email": "bob.smith@company.com",
+      "department": "DevOps",
+      "role": "Platform Engineer",
+      "avatar": "👨‍🔧",
+      "isActive": true,
+      "joinDate": "2022-11-20"
+    },
+    {
+      "id": "user_003",
+      "name": "Carol Davis",
+      "email": "carol.davis@company.com",
+      "department": "Engineering",
+      "role": "Frontend Developer",
+      "avatar": "👩‍🎨",
+      "isActive": true,
+      "joinDate": "2023-03-10"
+    },
+    {
+      "id": "user_004",
+      "name": "David Wilson",
+      "email": "david.wilson@company.com",
+      "department": "Security",
+      "role": "Security Analyst",
+      "avatar": "🛡️",
+      "isActive": true,
+      "joinDate": "2022-08-05"
+    },
+    {
+      "id": "user_005",
+      "name": "Eva Brown",
+      "email": "eva.brown@company.com",
+      "department": "Engineering",
+      "role": "Backend Developer",
+      "avatar": "👩‍💼",
+      "isActive": true,
+      "joinDate": "2023-05-22"
+    },
+    {
+      "id": "user_006",
+      "name": "Frank Miller",
+      "email": "frank.miller@company.com",
+      "department": "DevOps",
+      "role": "Infrastructure Engineer",
+      "avatar": "🏗️",
+      "isActive": true,
+      "joinDate": "2022-12-18"
+    }
+  ],
+  "channels": [
+    {
+      "id": "general",
+      "name": "General",
+      "description": "General team discussions",
+      "memberCount": 6,
+      "isPublic": true
+    },
+    {
+      "id": "engineering",
+      "name": "Engineering",
+      "description": "Engineering team discussions",
+      "memberCount": 4,
+      "isPublic": true
+    },
+    {
+      "id": "devops-alerts",
+      "name": "DevOps Alerts",
+      "description": "DevOps notifications and alerts",
+      "memberCount": 3,
+      "isPublic": true
+    },
+    {
+      "id": "security-team",
+      "name": "Security Team",
+      "description": "Security team private channel",
+      "memberCount": 2,
+      "isPublic": false
+    },
+    {
+      "id": "development",
+      "name": "Development",
+      "description": "Development discussions and code sharing",
+      "memberCount": 5,
+      "isPublic": true
+    },
+    {
+      "id": "random",
+      "name": "Random",
+      "description": "Random conversations and fun stuff",
+      "memberCount": 6,
+      "isPublic": true
+    }
+  ]
+}
