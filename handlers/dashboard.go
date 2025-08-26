@@ -2,7 +2,7 @@ package handlers
 
 import (
 	"encoding/json"
-	"html/template" // Ensure you import the 'html/template' package
+	"html/template"
 	"net/http"
 	"time"
 
@@ -53,7 +53,6 @@ func (dh *DashboardHandler) Dashboard(w http.ResponseWriter, r *http.Request) {
 
 	secretsByChannelBytes, err := json.Marshal(dashboardData.SecretsByChannel)
 	if err != nil || len(dashboardData.SecretsByChannel) == 0 {
-		// Do the same for the other map to ensure robustness.
 		secretsByChannelBytes = []byte("{}")
 	}
 

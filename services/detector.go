@@ -9,7 +9,6 @@ import (
 	"time"
 
 	"github.com/Hritikpandey-ops/teams-security-monitor/models"
-
 	"github.com/sirupsen/logrus"
 )
 
@@ -22,22 +21,47 @@ type Detector struct {
 
 func NewDetector() *Detector {
 	patterns := map[string]*regexp.Regexp{
-		"AWS_ACCESS_KEY": regexp.MustCompile(`(?i)AKIA[0-9A-Z]{16}`),
-		"AWS_SECRET_KEY": regexp.MustCompile(`(?i)[A-Za-z0-9/+=]{40}`),
-		"GITHUB_TOKEN":   regexp.MustCompile(`(?i)ghp_[0-9a-zA-Z]{36}`),
-		"GITHUB_OAUTH":   regexp.MustCompile(`(?i)gho_[0-9a-zA-Z]{36}`),
-		"SLACK_TOKEN":    regexp.MustCompile(`(?i)xox[baprs]-([0-9a-zA-Z]{10,48})`),
-		"DISCORD_TOKEN":  regexp.MustCompile(`(?i)[MN][A-Za-z\d]{23}\.[\w-]{6}\.[\w-]{27}`),
-		"JWT_TOKEN":      regexp.MustCompile(`eyJ[A-Za-z0-9-_=]+\.[A-Za-z0-9-_=]+\.?[A-Za-z0-9-_.+/=]*`),
-		"API_KEY":        regexp.MustCompile(`(?i)api[_-]?key\s*[:=]\s*['"]?[0-9a-zA-Z]{32,45}['"]?`),
-		"PRIVATE_KEY":    regexp.MustCompile(`-----BEGIN [A-Z]+ PRIVATE KEY-----`),
-		"GOOGLE_API_KEY": regexp.MustCompile(`AIza[0-9A-Za-z-_]{35}`),
-		"STRIPE_KEY":     regexp.MustCompile(`(?i)sk_live_[0-9a-zA-Z]{24}`),
-		"TWILIO_SID":     regexp.MustCompile(`AC[0-9a-fA-F]{32}`),
-		"MAILGUN_KEY":    regexp.MustCompile(`key-[0-9a-zA-Z]{32}`),
-		"SENDGRID_KEY":   regexp.MustCompile(`SG\.[0-9A-Za-z-_]{22}\.[0-9A-Za-z-_]{43}`),
-		"DATABASE_URL":   regexp.MustCompile(`(?i)(mongodb|mysql|postgresql)://[^\s]+`),
-		"DOCKER_TOKEN":   regexp.MustCompile(`(?i)dckr_pat_[a-zA-Z0-9_-]{36}`),
+		// AWS
+		"AWS_ACCESS_KEY": regexp.MustCompile(`(?i)(AKIA[0-9A-Z]{16}|PLACEHOLDER[_-]?AWS[_-]?KEY)`),
+		"AWS_SECRET_KEY": regexp.MustCompile(`(?i)([A-Za-z0-9/+=]{40}|PLACEHOLDER[_-]?AWS[_-]?SECRET)`),
+
+		// GitHub
+		"GITHUB_TOKEN": regexp.MustCompile(`(?i)(ghp_[0-9a-zA-Z]{36}|PLACEHOLDER[_-]?GITHUB[_-]?TOKEN)`),
+		"GITHUB_OAUTH": regexp.MustCompile(`(?i)(gho_[0-9a-zA-Z]{36}|PLACEHOLDER[_-]?GITHUB[_-]?OAUTH)`),
+
+		// Slack / Discord
+		"SLACK_TOKEN":   regexp.MustCompile(`(?i)(xox[baprs]-[0-9a-zA-Z]{10,48}|PLACEHOLDER[_-]?SLACK[_-]?TOKEN)`),
+		"DISCORD_TOKEN": regexp.MustCompile(`(?i)([MN][A-Za-z\d]{23}\.[\w-]{6}\.[\w-]{27}|PLACEHOLDER[_-]?DISCORD[_-]?TOKEN)`),
+
+		// JWT
+		"JWT_TOKEN": regexp.MustCompile(`(eyJ[A-Za-z0-9-_=]+\.[A-Za-z0-9-_=]+\.?[A-Za-z0-9-_.+/=]*|PLACEHOLDER[_-]?JWT)`),
+
+		// Generic API keys
+		"API_KEY": regexp.MustCompile(`(?i)(api[_-]?key\s*[:=]\s*['"]?[0-9a-zA-Z]{32,45}['"]?|PLACEHOLDER[_-]?API[_-]?KEY)`),
+
+		// Private keys
+		"PRIVATE_KEY": regexp.MustCompile(`(-----BEGIN [A-Z]+ PRIVATE KEY-----|PLACEHOLDER[_-]?PRIVATE[_-]?KEY)`),
+
+		// Google
+		"GOOGLE_API_KEY": regexp.MustCompile(`(AIza[0-9A-Za-z-_]{35}|PLACEHOLDER[_-]?GOOGLE[_-]?API[_-]?KEY)`),
+
+		// Stripe
+		"STRIPE_KEY": regexp.MustCompile(`(?i)(sk_live_[0-9a-zA-Z]{24}|PLACEHOLDER[_-]?STRIPE[_-]?KEY)`),
+
+		// Twilio
+		"TWILIO_SID": regexp.MustCompile(`(AC[0-9a-fA-F]{32}|PLACEHOLDER[_-]?TWILIO[_-]?SID)`),
+
+		// Mailgun
+		"MAILGUN_KEY": regexp.MustCompile(`(key-[0-9a-zA-Z]{32}|PLACEHOLDER[_-]?MAILGUN[_-]?KEY)`),
+
+		// SendGrid
+		"SENDGRID_KEY": regexp.MustCompile(`(SG\.[0-9A-Za-z-_]{22}\.[0-9A-Za-z-_]{43}|PLACEHOLDER[_-]?SENDGRID[_-]?KEY)`),
+
+		// Database URLs
+		"DATABASE_URL": regexp.MustCompile(`(?i)((mongodb|mysql|postgresql)://[^\s]+|PLACEHOLDER[_-]?(DB|DATABASE)[_-]?URL)`),
+
+		// Docker
+		"DOCKER_TOKEN": regexp.MustCompile(`(?i)(dckr_pat_[a-zA-Z0-9_-]{36}|PLACEHOLDER[_-]?DOCKER[_-]?TOKEN)`),
 	}
 
 	return &Detector{
@@ -82,11 +106,6 @@ func (d *Detector) ScanMessage(content, channel, user string) []models.SecretDet
 		matches := pattern.FindAllString(content, -1)
 
 		for _, match := range matches {
-			// Skip false positives
-			if d.isFalsePositive(match, secretType) {
-				continue
-			}
-
 			detection := models.SecretDetection{
 				ID:          d.generateID(match, channel, user),
 				Channel:     channel,
@@ -117,39 +136,6 @@ func (d *Detector) ScanMessage(content, channel, user string) []models.SecretDet
 	}
 
 	return detections
-}
-
-func (d *Detector) isFalsePositive(value, secretType string) bool {
-	// Common false positive patterns
-	falsePositives := map[string][]string{
-		"AWS_ACCESS_KEY": {
-			"AKIAIOSFODNN7EXAMPLE",
-			"AKIATEST",
-			"AKIADEMO",
-		},
-		"JWT_TOKEN": {
-			"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c",
-		},
-	}
-
-	if patterns, exists := falsePositives[secretType]; exists {
-		for _, pattern := range patterns {
-			if strings.Contains(strings.ToUpper(value), strings.ToUpper(pattern)) {
-				return true
-			}
-		}
-	}
-
-	testPatterns := []string{"test", "example", "demo", "fake", "mock", "placeholder", "sample"}
-	upperValue := strings.ToUpper(value)
-
-	for _, pattern := range testPatterns {
-		if strings.Contains(upperValue, strings.ToUpper(pattern)) {
-			return true
-		}
-	}
-
-	return false
 }
 
 func (d *Detector) maskSecret(secret string) string {
@@ -246,7 +232,7 @@ func (d *Detector) GetDashboardData() models.DashboardData {
 		RecentSecrets:    recent,
 		SecretsByType:    secretsByType,
 		SecretsByChannel: secretsByChannel,
-		AlertsSent:       len(d.detections), 
+		AlertsSent:       len(d.detections),
 		Status:           "Active",
 	}
 }

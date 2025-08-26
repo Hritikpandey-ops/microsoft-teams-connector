@@ -44,6 +44,7 @@ func (mts *MockTeamsService) GenerateRealisticMessage() models.MockMessage {
 		mts.generateCodeShareMessage,
 		mts.generateConfigMessage,
 		mts.generateSecretLeakMessage,
+		mts.generateSecretLeakMessage,
 		mts.generateAPIDiscussionMessage,
 	}
 

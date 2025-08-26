@@ -32,6 +32,8 @@ func (wh *WebhookHandler) HandleWebhook(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 
+	logrus.Infof("Raw webhook body: %s", string(body))
+
 	// Parse the simulated webhook payload
 	var payload map[string]interface{}
 	if err := json.Unmarshal(body, &payload); err != nil {
@@ -39,6 +41,9 @@ func (wh *WebhookHandler) HandleWebhook(w http.ResponseWriter, r *http.Request) 
 		http.Error(w, "Bad request", http.StatusBadRequest)
 		return
 	}
+
+	pretty, _ := json.MarshalIndent(payload, "", "  ")
+	logrus.Infof("Parsed webhook payload:\n%s", string(pretty))
 
 	// Extract message data from payload
 	if values, ok := payload["value"].([]interface{}); ok && len(values) > 0 {
@@ -61,6 +66,9 @@ func (wh *WebhookHandler) processWebhookNotification(notification map[string]int
 			content, _ := msgMap["content"].(string)
 			channel, _ := msgMap["channel"].(string)
 			user, _ := msgMap["user"].(string)
+
+			logrus.Infof("messageData extracted → content: %s | channel: %s | user: %s",
+				content, channel, user)
 
 			if content != "" {
 				// Scan for secrets
